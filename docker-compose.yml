@@ -1,0 +1,221 @@
+
+services:
+
+  # -----------------------------
+  # PostgreSQL Database
+  # -----------------------------
+  postgres:
+    image: postgres:16
+    container_name: soa-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+    networks:
+      - soa-network
+
+
+  # -----------------------------
+  # Eureka Discovery Server
+  # -----------------------------
+  eureka-server:
+    build:
+      context: ./MS-EUREKA-SERVER
+      dockerfile: Dockerfile
+
+    container_name: soa-eureka
+    restart: unless-stopped
+
+    ports:
+      # Accessible only from this computer for local inspection
+      - "127.0.0.1:8761:8761"
+
+    networks:
+      - soa-network
+
+
+  # -----------------------------
+  # MS1 Authentication Service
+  # -----------------------------
+  ms1:
+    build:
+      context: ./ms1.1
+      dockerfile: Dockerfile
+
+    container_name: soa-ms1
+    restart: unless-stopped
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+    expose:
+      - "8001"
+
+    networks:
+      - soa-network
+
+
+  # -----------------------------
+  # Course Service
+  # -----------------------------
+  ms-course:
+    build:
+      context: ./ms-course
+      dockerfile: Dockerfile
+
+    container_name: soa-course
+    restart: unless-stopped
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+    expose:
+      - "8002"
+
+    networks:
+      - soa-network
+
+
+  # -----------------------------
+  # Enrolment Service
+  # -----------------------------
+  ms-enrol:
+    build:
+      context: ./ms-enrol
+      dockerfile: Dockerfile
+
+    container_name: soa-enrol
+    restart: unless-stopped
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+    expose:
+      - "8003"
+
+    networks:
+      - soa-network
+
+
+  # -----------------------------
+  # Payment Service
+  # -----------------------------
+  ms-payment:
+    build:
+      context: ./ms-payment
+      dockerfile: Dockerfile
+
+    container_name: soa-payment
+    restart: unless-stopped
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+    expose:
+      - "8004"
+
+    networks:
+      - soa-network
+
+
+  # -----------------------------
+  # API Gateway
+  # -----------------------------
+  api-gateway:
+    build:
+      context: ./MS-API-GATEWAY
+      dockerfile: Dockerfile
+
+    container_name: soa-api-gateway
+    restart: unless-stopped
+
+    ports:
+      # Only backend port exposed to the host
+      - "8000:8000"
+
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+
+    depends_on:
+      eureka-server:
+        condition: service_started
+      ms1:
+        condition: service_started
+      ms-course:
+        condition: service_started
+      ms-enrol:
+        condition: service_started
+      ms-payment:
+        condition: service_started
+
+    networks:
+      - soa-network
+
+
+# -----------------------------
+# Persistent Database Storage
+# -----------------------------
+volumes:
+  postgres_data:
+
+
+# -----------------------------
+# Internal Docker Network
+# -----------------------------
+networks:
+  soa-network:
+    driver: bridge
+
