@@ -29,6 +29,7 @@ public class CourseService {
 	
 	@Autowired
 	CourseRepository repo;
+<<<<<<< HEAD
 	//CourseRepository repo;
 	@Autowired
     FeedbackRepository fr;
@@ -38,7 +39,13 @@ public class CourseService {
 	CourseService(FeedbackRepository feedbackRepository) {
 		this.feedbackRepository = feedbackRepository;
 	}
+=======
+>>>>>>> 59e64086377b755603dc7c58669024e87aa1075b
 	
+		/**
+	 * Creates a course after validating the JWT and checking that the
+	 * authenticated user has the admin role.
+	 */
 	public Object addCourse(Course course, String token) {
 		Map<String, String> response = new HashMap<>();
 		try {
@@ -62,7 +69,10 @@ public class CourseService {
 		}
 		return response;
 	}
-	
+		/**
+	 * Validates the supplied token, retrieves the course by ID,
+	 * and removes it from the repository.
+	 */
 	public Object deleteCourse(int id, String token) {
 		Map<String, String> response = new HashMap<>();
 		try {
@@ -79,7 +89,10 @@ public class CourseService {
 		}
 		return response;
 	}
-	
+	/**
+	 * Updates the existing course details using the incoming course data.
+	 * Only users with the admin role are allowed to perform this operation.
+	 */
 	public Object updateCourse(int id,Course incourse , String token) {
 		Map<String, String> response = new HashMap<>();
 		try {
@@ -108,7 +121,9 @@ public class CourseService {
 		}
 		return response;
 	}
-	
+	/**
+	 * Retrieves a single course by ID after validating the request token.
+	 */
 	public Object getCourse(int id, String token) {
 		Map<String, Object> response = new HashMap<>();
 		try {
