@@ -20,24 +20,11 @@ public class EnrolmentService {
 	JWTService Jwts;
 	
 	
-//	public Object enrol(int courseid,int instructorid, String token) {
-//		Map<String, String> response = new HashMap<>();
-//		Enrolment enrolment=new Enrolment();
-//		try {
-//			Map<String, String> parsedJWT = Jwts.validateJWT(token);
-//			enrolment.setCourseid(courseid);
-//			enrolment.setUserid(Integer.parseInt(parsedJWT.get("id")));
-//			enrolment.setInstructorid(instructorid);
-//			repo.save(enrolment);
-//			response.put("message", "Enrolment done successfully");
-//		}
-//
-//		catch (Exception e) {
-//			response.put("code", "501");
-//			response.put("message", e.getMessage());
-//		}
-//		return response;
-//	}
+/**
+	 * Creates an enrolment for the authenticated user.
+	 * Checks whether the user is already enrolled in the course
+	 * before saving a new enrolment.
+	 */
 	
 	public Object enrol(int courseid, int instructorid, String token) {
 
@@ -69,7 +56,10 @@ public class EnrolmentService {
 
 	    return response;
 	}
-	
+		/**
+	 * Retrieves the enrolments belonging to the user identified
+	 * by the ID stored in the validated JWT.
+	 */
 	public Object getEnroled(String token) {
 		Map<String, Object> response = new HashMap<>();
 		try {
@@ -91,7 +81,10 @@ public class EnrolmentService {
 		}
 		return response;
 	}
-	
+	/**
+	 * Returns all enrolment records.
+	 * Access is restricted to users with the admin role.
+	 */
 	public Object getAllEnroled(String token) {
 	    Map<String, String> response = new HashMap<>();
 	    try {
@@ -110,7 +103,11 @@ public class EnrolmentService {
 	        return response;
 	    }
 	}
-	
+		/**
+	 * Removes the authenticated user's enrolment for the specified course.
+	 * The transactional annotation ensures the repository operation
+	 * executes within a transaction.
+	 */
 	@Transactional
 	public Object deleteEnrolment(int courseid, String token) {
 		Map<String, String> response = new HashMap<>();
