@@ -1,5 +1,8 @@
 package com.example.demo.service;
 
+import com.example.demo.repository.FeedbackRepository;
+import com.example.demo.repository.InstructorRepository;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -10,6 +13,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.model.Course;
+import com.example.demo.model.Feedback;
+import com.example.demo.model.Instructor;
 import com.example.demo.repository.CourseRepository;
 
 
@@ -17,12 +22,22 @@ import io.jsonwebtoken.Jwts;
 
 @Service
 public class CourseService {
+	private final FeedbackRepository feedbackRepository;
+
 	@Autowired
 	JWTService Jwts;
 	
 	@Autowired
 	CourseRepository repo;
 	//CourseRepository repo;
+	@Autowired
+    FeedbackRepository fr;
+	@Autowired
+	InstructorRepository ir;
+
+	CourseService(FeedbackRepository feedbackRepository) {
+		this.feedbackRepository = feedbackRepository;
+	}
 	
 	public Object addCourse(Course course, String token) {
 		Map<String, String> response = new HashMap<>();
@@ -134,6 +149,186 @@ public class CourseService {
 			return response;
 		}
 	}
+	
+	public Object addFeedback(String feedback, String token) {
+
+	    Map<String, String> response = new HashMap<>();
+	    
+	    try {
+
+	        Map<String, String> parsedJWT = Jwts.validateJWT(token);
+
+	        String role = parsedJWT.get("role");
+	        String studentId = parsedJWT.get("id");
+
+	        if (!role.equals("1")) {
+
+	            response.put("code", "403");
+	            response.put("message", "Access denied. Students only.");
+
+	            return response;
+	        }
+
+	        Feedback fb = new Feedback();
+
+	        fb.setStudentId(studentId);
+	        fb.setFeedback(feedback);
+	     
+	        fr.save(fb);
+	        response.put("code", "200");
+	        response.put("message", "Feedback submitted successfully.");
+	        return response;
+
+	    }
+
+	    catch (Exception e) {
+
+	        response.put("code", "501");
+	        response.put("message", e.getMessage());
+
+	    }
+
+	    return response;
+	}
+	
+	public Object getStudentFeedback(String token) {
+
+	    Map<String, Object> response = new HashMap<>();
+
+	    try {
+
+	        Map<String, String> parsedJWT = Jwts.validateJWT(token);
+
+	        String role = parsedJWT.get("role");
+	        String studentId = parsedJWT.get("id");
+
+	        if (!"2".equals(role)) {
+	            response.put("code", "403");
+	            response.put("message", "unauthorized Access");
+	            return response;
+	        }
+
+	        return fr.findAll();
+
+	    } catch (Exception e) {
+
+	        response.put("code", "501");
+	        response.put("message", e.getMessage());
+
+	    }
+
+	    return response;
+	}
+	
+	public Object addInstructor(Instructor instructor, String token) {
+
+	    Map<String, String> response = new HashMap<>();
+
+	    try {
+
+	        Map<String, String> parsedJWT = Jwts.validateJWT(token);
+
+	        String role = parsedJWT.get("role");
+
+	        if (!"2".equals(role)) {
+
+	            response.put("code", "403");
+	            response.put("message", "Access denied. Admins only.");
+
+	            return response;
+	        }
+
+	        ir.save(instructor);
+
+	        response.put("code", "200");
+	        response.put("message", "Instructor added successfully.");
+
+	        return response;
+
+	    } catch (Exception e) {
+
+	        response.put("code", "501");
+	        response.put("message", e.getMessage());
+
+	    }
+
+	    return response;
+	}
+	
+	public Object getAllInstructors(String token) {
+
+	    Map<String, Object> response = new HashMap<>();
+
+	    try {
+
+	        Map<String, String> parsedJWT = Jwts.validateJWT(token);
+
+	        String role = parsedJWT.get("role");
+
+	        if (!"2".equals(role)) {
+
+	            response.put("code", "403");
+	            response.put("message", "Access denied. Admins only.");
+
+	            return response;
+	        }
+
+	        return ir.findAll();
+
+	    } catch (Exception e) {
+
+	        response.put("code", "501");
+	        response.put("message", e.getMessage());
+
+	    }
+
+	    return response;
+	}
+	
+	public Object deleteInstructor(int id, String token) {
+
+	    Map<String, String> response = new HashMap<>();
+
+	    try {
+
+	        Map<String, String> parsedJWT = Jwts.validateJWT(token);
+
+	        String role = parsedJWT.get("role");
+
+	        if (!"2".equals(role)) {
+
+	            response.put("code", "403");
+	            response.put("message", "Access denied. Admins only.");
+
+	            return response;
+	        }
+
+	        if (!ir.existsById(id)) {
+
+	            response.put("code", "404");
+	            response.put("message", "Instructor not found.");
+
+	            return response;
+	        }
+
+	        ir.deleteById(id);
+
+	        response.put("code", "200");
+	        response.put("message", "Instructor deleted successfully.");
+
+	        return response;
+
+	    } catch (Exception e) {
+
+	        response.put("code", "501");
+	        response.put("message", e.getMessage());
+
+	    }
+
+	    return response;
+	}
+	
+	
 	
 
 }

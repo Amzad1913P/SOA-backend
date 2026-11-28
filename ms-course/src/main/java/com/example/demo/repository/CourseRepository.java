@@ -11,5 +11,6 @@ import com.example.demo.model.Course;
 public interface CourseRepository extends JpaRepository<Course, Integer>{
 	
 	Course findByid(int id);
+//	boolean existsByInstructorId(int id);
 
 }
