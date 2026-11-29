@@ -13,17 +13,22 @@ RUN mvn -B dependency:go-offline
 # Copy application source code
 COPY src ./src
 
-# Build executable JAR
+# Build the application
 RUN mvn -B clean package -DskipTests
+
+# Select the executable Spring Boot JAR
+RUN JAR_FILE="$(find target -maxdepth 1 -type f -name '*.jar' ! -name '*-plain.jar' | head -n 1)" \
+    && test -n "$JAR_FILE" \
+    && cp "$JAR_FILE" /app/app.jar
+
 
 # Stage 2: Run the application
 FROM eclipse-temurin:17-jre
 
 WORKDIR /app
 
-# Copy the generated executable JAR
-COPY --from=builder /app/target/*.jar app.jar
+# Copy the generated JAR from the builder stage
+COPY --from=builder /app/app.jar app.jar
 
-EXPOSE 8080
-
+# Start Spring Boot
 ENTRYPOINT ["java", "-jar", "app.jar"]

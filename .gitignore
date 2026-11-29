@@ -1,1 +1,14 @@
 /.metadata/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Local configuration
+terraform.tfvars
+*.pem
+
+# Terraform lock file should be committed

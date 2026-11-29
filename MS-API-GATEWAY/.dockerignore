@@ -7,3 +7,5 @@ target/
 .settings/
 .metadata/
 *.log
+.idea/
+.vscode/

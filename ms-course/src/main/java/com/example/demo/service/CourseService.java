@@ -29,18 +29,15 @@ public class CourseService {
 	
 	@Autowired
 	CourseRepository repo;
-<<<<<<< HEAD
 	//CourseRepository repo;
 	@Autowired
-    FeedbackRepository fr;
+  FeedbackRepository fr;
 	@Autowired
 	InstructorRepository ir;
 
 	CourseService(FeedbackRepository feedbackRepository) {
 		this.feedbackRepository = feedbackRepository;
 	}
-=======
->>>>>>> 59e64086377b755603dc7c58669024e87aa1075b
 	
 		/**
 	 * Creates a course after validating the JWT and checking that the
